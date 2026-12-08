@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1233">
+  <meta name="description" content="3D-симулятор гравитационного манёвра космического аппарата у Венеры">
+  <title>Венера 3D — гравитационный манёвр</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app" data-phase="setup">
+  <header class="top">
+    <h1>Венера 3D <span>гравитационный манёвр</span></h1>
+    <p class="goal"><b>Цель:</b> пролети мимо Венеры и измени скорость аппарата относительно Солнца минимум на <b>2 км/с</b>, не сгорев в атмосфере.</p>
+  <ol class="steps" aria-label="Этапы игры">
+      <li data-step="setup" class="on">Параметры</li><li data-step="flight">Пролёт</li><li data-step="result">Результат</li>
+    </ol>
+  </header>
+
+  <section class="stage" aria-label="3D-сцена полёта">
+    <div class="scene">
+      <canvas id="scene" tabindex="0" role="img" aria-label="3D-схема траектории аппарата около Венеры. Стрелки клавиатуры вращают камеру."></canvas>
+      <div id="badge" class="badge">Ожидание запуска</div>
+      <div class="views" role="group" aria-label="Камера">
+        <button type="button" data-view="3d" class="on">3D</button>
+        <button type="button" data-view="top">Сверху</button>
+        <button type="button" data-view="side">Сбоку</button>
+        <button type="button" data-zoom="-1" aria-label="Приблизить">+</button>
+        <button type="button" data-zoom="1" aria-label="Отдалить">−</button>
+      </div>
+      <button id="skip" type="button" class="skip">Пропустить полёт</button>
+      <p class="hint">Тяни по сцене, чтобы повернуть камеру. Аппарат увеличен для наглядности.</p>
+    </div>
+    <dl class="live">
+      <div><dt>Время</dt><dd id="tTime">—</dd></div>
+      <div><dt>Скорость отн. Венеры</dt><dd id="tSpeed">—</dd></div>
+      <div><dt>Высота над поверхностью</dt><dd id="tAlt">—</dd></div>
+    </dl>
+    <p class="legend"><i class="l-in"></i>приближение <i class="l-out"></i>после пролёта <i class="l-pt"></i>точка сближения</p>
+  </section>
+
+  <section class="panel controls" aria-label="Параметры пролёта">
+    <h2>Параметры пролёта</h2>
+    <div class="field">
+      <label for="speed">Относительная скорость <output id="speedOut">10,0 км/с</output></label>
+      <input id="speed" type="range" min="5" max="18" step="0.5" value="10">
+    </div>
+    <div class="field">
+      <label for="alt">Высота пролёта <output id="altOut">1 000 км</output></label>
+      <input id="alt" type="range" min="0" max="15000" step="50" value="1000">
+      <p id="zone" class="zone ok">Безопасная высота</p>
+    </div>
+    <div class="field">
+      <span id="sideLbl" class="lbl">Сторона пролёта</span>
+      <div class="seg" role="group" aria-labelledby="sideLbl">
+        <button type="button" data-side="1" class="on" aria-pressed="true">Впереди Венеры</button>
+        <button type="button" data-side="-1" aria-pressed="false">Позади Венеры</button>
+      </div>
+      <p class="help">Венера движется по орбите, как показывает стрелка на сцене. Впереди неё аппарат тормозится относительно Солнца, позади — разгоняется.</p>
+    </div>
+    <button id="launch" type="button" class="go">Запустить манёвр</button>
+    <button id="reset" type="button" class="ghost">Заново: сбросить параметры</button>
+  </section>
+
+  <section class="panel result" aria-label="Результат">
+    <h2>Состояние до и после манёвра</h2>
+    <div id="outcome" class="outcome wait" role="status" aria-live="polite">
+      <strong>Результата пока нет</strong>
+      <p>Задай параметры и нажми «Запустить манёвр».</p>
+    </div>
+    <table class="cmp">
+      <thead><tr><th></th><th>До пролёта</th><th>После пролёта</th></tr></thead>
+      <tbody>
+        <tr><th>Скорость отн. Солнца</th><td id="bSun">—</td><td id="aSun">—</td></tr>
+        <tr><th>Скорость отн. Венеры</th><td id="bVen">—</td><td id="aVen">—</td></tr>
+      </tbody>
+    </table>
+    <dl class="nums">
+      <div><dt>Изменение скорости ΔV</dt><dd id="dV">—</dd></div>
+      <div><dt>Угол отклонения</dt><dd id="turn">—</dd></div>
+      <div><dt>Высота в точке сближения</dt><dd id="hMin">—</dd></div>
+      <div><dt>Время полёта модели</dt><dd id="tFly">—</dd></div>
+    </dl>
+    <div class="row">
+      <button id="again" type="button" class="go">Изменить параметры</button>
+      <button id="rerun" type="button" class="ghost">Повторить пролёт с теми же параметрами</button>
+    </div>
+  </section>
+
+  <details class="panel rules" open>
+    <summary>Как играть и что считается победой</summary>
+    <ol>
+      <li>Задай скорость и высоту ползунками, выбери сторону пролёта.</li>
+      <li>Нажми «Запустить манёвр» и смотри полёт; камеру можно вращать.</li>
+      <li>Сравни состояние до и после, запусти снова с другими параметрами.</li>
+    </ol>
+    <ul class="crit">
+      <li class="ok"><b>Успех:</b> высота не ниже 250 км и |ΔV| ≥ 2 км/с.</li>
+      <li class="mid"><b>Слабый эффект:</b> пролёт безопасен, но |ΔV| &lt; 2 км/с.</li>
+      <li class="bad"><b>Неудача:</b> высота ниже 250 км — аппарат сгорает в атмосфере или падает на планету.</li>
+    </ul>
+    <p class="note">Модель учебная и упрощённая: учитывается только гравитация Венеры (орбитальная скорость 35,02 км/с, подлёт под прямым углом к ней). Атмосфера, Солнце и другие планеты не учитываются. Для реальной навигации не годится.</p>
+  </details>
+
+  <section class="panel log">
+    <div class="log-head"><h2>Журнал запусков</h2><button id="clearLog" type="button" class="ghost sm">Очистить</button></div>
+    <div class="tw"><table>
+      <thead><tr><th>№</th><th>Скорость</th><th>Высота</th><th>Сторона</th><th>ΔV</th><th>Итог</th></tr></thead>
+      <tbody id="logBody"><tr><td colspan="6" class="empty">Запусков пока нет.</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

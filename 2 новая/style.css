@@ -1,0 +1,99 @@
+:root{
+  --ink:#1a1233; --ink2:#2a1f4d; --paper:#f1eef8; --white:#fff;
+  --sulfur:#f2c94c; --teal:#1fa89a; --coral:#e5483d; --muted:#6b6485; --line:#d9d3ea;
+  --font:"Trebuchet MS","Segoe UI",Roboto,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.45;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
+.app{max-width:1180px;margin:0 auto;padding:12px;display:grid;gap:12px;
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "stage" "controls" "result" "rules" "log"}
+.top{grid-area:top}
+.top h1{margin:0;font-size:clamp(1.4rem,5vw,2.1rem);font-weight:800;letter-spacing:-.02em}
+.top h1 span{display:block;font-size:.5em;font-weight:600;color:var(--muted);letter-spacing:0}
+.goal{margin:6px 0 0;max-width:60ch}
+.stage{grid-area:stage;min-width:0}
+.scene{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#2c2058,#120b26);
+  aspect-ratio:4/3;max-height:62dvh;width:100%}
+#scene{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+#scene:active{cursor:grabbing}
+.badge{position:absolute;left:10px;top:10px;padding:6px 12px;border-radius:99px;background:var(--sulfur);color:var(--ink);font-size:.8rem;font-weight:700}
+.badge.run{background:var(--teal);color:#fff}.badge.ok{background:#5be3a0}.badge.bad{background:var(--coral);color:#fff}
+.views{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}
+.views button{min-width:44px;height:44px;padding:0 10px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:700;backdrop-filter:blur(6px)}
+.views button.on{background:var(--sulfur);color:var(--ink)}
+.hint{position:absolute;left:12px;bottom:10px;margin:0;font-size:.72rem;color:#cfc8ea;max-width:38%}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:10px 0 0;background:var(--ink);color:#fff;border-radius:14px;overflow:hidden}
+.live div{padding:10px 12px;border-left:1px solid #3a2f66}.live div:first-child{border-left:0}
+dt{font-size:.72rem;color:var(--muted)}.live dt{color:#b9b1d9}
+dd{margin:2px 0 0;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.legend{margin:8px 2px 0;font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.l-in{background:var(--sulfur)}.l-out{background:var(--teal)}.l-pt{height:10px!important;width:10px!important;border-radius:50%!important;border:2px solid var(--coral)}
+.panel{background:var(--white);border-radius:18px;padding:16px;min-width:0}
+.panel h2{margin:0 0 12px;font-size:1.1rem}
+.controls{grid-area:controls}.result{grid-area:result}.rules{grid-area:rules}.log{grid-area:log}
+.field{margin-bottom:18px}
+.field label,.lbl{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:6px}
+output{color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sulfur),var(--teal))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sulfur),var(--teal))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--ink);border:4px solid var(--white);box-shadow:0 0 0 2px var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:4px solid var(--white);box-shadow:0 0 0 2px var(--ink)}
+input:focus-visible,button:focus-visible,#scene:focus-visible,summary:focus-visible{outline:3px solid var(--sulfur);outline-offset:2px}
+input:disabled,button:disabled{opacity:.5}
+.zone{margin:2px 0 0;font-size:.85rem;font-weight:700}.zone.ok{color:var(--teal)}.zone.bad{color:var(--coral)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.seg button{min-height:48px;border:0;background:transparent;font:inherit;font-weight:700;color:var(--ink);padding:6px}
+.seg button.on{background:var(--ink);color:#fff}
+.help{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+.go,.ghost{display:block;width:100%;min-height:52px;border-radius:14px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.go{border:0;background:var(--sulfur);color:var(--ink);margin-bottom:8px}
+.ghost{border:2px solid var(--line);background:transparent;color:var(--ink)}
+.ghost.sm{width:auto;min-height:44px;padding:0 14px;font-size:.85rem}
+.outcome{border-left:6px solid var(--line);padding:10px 14px;background:var(--paper);border-radius:0 12px 12px 0;margin-bottom:14px}
+.outcome p{margin:4px 0 0}.outcome.ok{border-color:var(--teal)}.outcome.mid{border-color:var(--sulfur)}.outcome.bad{border-color:var(--coral)}
+.cmp{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:.9rem}
+.cmp th,.cmp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.cmp th:first-child{text-align:left;font-weight:600;color:var(--muted)}.cmp thead th{font-size:.8rem}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.rules summary{font-weight:800;cursor:pointer;min-height:32px}
+.crit{list-style:none;padding:0;margin:10px 0}.crit li{padding:8px 12px;border-left:6px solid;margin-bottom:6px;background:var(--paper);border-radius:0 10px 10px 0}
+.crit .ok{border-color:var(--teal)}.crit .mid{border-color:var(--sulfur)}.crit .bad{border-color:var(--coral)}
+.note{font-size:.82rem;color:var(--muted);margin:0}
+.log-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.log-head h2{margin:0}
+.tw{overflow-x:auto}.log table{width:100%;border-collapse:collapse;font-size:.85rem;white-space:nowrap}
+.log th,.log td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--line)}.empty{color:var(--muted);text-align:center!important}
+@media(min-width:900px){
+  .app{padding:20px;gap:16px;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);
+    grid-template-areas:"top top" "stage controls" "stage result" "rules result" "log log"}
+  .stage{position:sticky;top:16px;align-self:start}
+  .scene{aspect-ratio:16/11;max-height:none}
+}
+@media(max-width:380px){.live dd{font-size:.9rem}.nums{grid-template-columns:1fr}.hint{display:none}}
+@media(orientation:landscape) and (max-height:480px){.scene{max-height:none;aspect-ratio:16/9}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Этапы игры: параметры -> пролёт -> результат */
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:12px 0 0;counter-reset:s}
+.steps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--line);color:var(--muted);font-weight:700;font-size:.85rem;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--white);color:var(--ink);display:grid;place-items:center;font-size:.75rem}
+.steps li.done{background:#bfece6;color:#0d5d55}
+.steps li.on{background:var(--ink);color:#fff}
+.app[data-phase=setup] :is(.result,.log,.skip){display:none}
+.app[data-phase=flight] :is(.controls,.result,.log,.rules,.hint){display:none}
+.app[data-phase=result] :is(.controls,.rules,.skip){display:none}
+.app[data-phase=flight] .scene{aspect-ratio:3/4;max-height:76dvh}
+.skip{position:absolute;left:10px;top:54px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:700;backdrop-filter:blur(6px)}
+.row{display:grid;gap:8px;margin-top:16px}
+@media(min-width:900px){
+  .app[data-phase=setup]{grid-template-areas:"top top" "stage controls" "rules rules"}
+  .app[data-phase=flight]{grid-template-areas:"top top" "stage stage"}
+  .app[data-phase=result]{grid-template-areas:"top top" "stage result" "log log"}
+  .app[data-phase=flight]{grid-template-columns:minmax(0,1fr)}
+  .app[data-phase=flight] .scene{aspect-ratio:16/8.5;max-height:74dvh}
+  .steps{max-width:560px}
+}
+@media(orientation:landscape) and (max-height:480px){.app[data-phase=flight] .scene{aspect-ratio:16/9;max-height:none}}
